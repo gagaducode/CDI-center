@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <title>CDI center</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <form id="inscription">
+      <h1 class="title">Inscription</h1>
+      <p>identifiant</p>
+      <input type="text" name="id" id="id" />
+      <p>mot de passe</p>
+      <input type="password" name="mdp" id="mdp" />
+      <button>se connecter</button>
+      <p id="reponse"></p>
+    </form>
+    <script>
+      const SUPABASE_URL = "https://zhmjybrvqtnjpskicmqo.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_v_lw0u3U1jmrdgw9s1j7PA_Ef1xjHhg";
+      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const formulaire = document.getElementById("inscription");
+      const champEmail = document.getElementById("id");
+      const champMdp = document.getElementById("mdp");
+      const reponse = document.getElementById("reponse");
+    const DOMAINE = "@cdi.local";
+function versEmail(identifiant) {
+  const id = identifiant.trim().toLowerCase();
+  return id.includes("@") ? id : id + DOMAINE;
+}
+      formulaire.addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const email = versEmail(champEmail.value);
+  const motDePasse = champMdp.value;
+
+  const résultat = await client.auth.signInWithPassword({ email: email, password: motDePasse });
+  if (résultat.error) {
+    reponse.textContent = "Erreur : " + résultat.error.message;
+    return;
+  }
+
+  const { data: { user } } = await client.auth.getUser();
+  const { data: admin } = await client
+    .from("admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (admin) {
+    window.location.href = "admin.html";
+  } else {
+    rwindow.location.href = "membre.html"; // utilisateur normal
+  }
+});
+    </script>
+  </body>
+</html>
